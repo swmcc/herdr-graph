@@ -3,7 +3,7 @@ LDFLAGS := -X main.version=$(VERSION)
 
 .DEFAULT_GOAL := build
 
-.PHONY: tools build test check serve link unlink clean
+.PHONY: tools build test check serve demo link unlink clean
 
 # Pinned so `make check` runs the same versions everywhere.
 STATICCHECK_VERSION := v0.8.2
@@ -31,6 +31,10 @@ check: test
 # Run the server in the foreground against your real herdr.
 serve: build
 	bin/herdr-graph serve
+
+# Made-up agents, for trying it out or taking screenshots without herdr.
+demo: build
+	bin/herdr-graph demo
 
 # Build and link into your local herdr. Linking doesn't run build steps, hence the build.
 link: build

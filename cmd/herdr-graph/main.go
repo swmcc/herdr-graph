@@ -2,6 +2,7 @@
 //
 //	herdr-graph open    start the server if it isn't running, then open the page
 //	herdr-graph serve   run the server in the foreground
+//	herdr-graph demo    run the server with made-up agents instead of herdr
 package main
 
 import (
@@ -22,6 +23,7 @@ import (
 	"time"
 
 	herdrgraph "github.com/swmcc/herdr-graph"
+	"github.com/swmcc/herdr-graph/internal/demo"
 	"github.com/swmcc/herdr-graph/internal/graph"
 	"github.com/swmcc/herdr-graph/internal/herdr"
 	"github.com/swmcc/herdr-graph/internal/server"
@@ -41,11 +43,13 @@ func main() {
 	case "open":
 		err = open()
 	case "serve":
-		err = serve()
+		err = serve(herdr.New())
+	case "demo":
+		err = serve(demo.New())
 	case "version":
 		fmt.Println(version)
 	default:
-		fmt.Fprintln(os.Stderr, "usage: herdr-graph [open|serve|version]")
+		fmt.Fprintln(os.Stderr, "usage: herdr-graph [open|serve|demo|version]")
 		os.Exit(2)
 	}
 	if err != nil {
@@ -60,7 +64,7 @@ func addr() string {
 	return "127.0.0.1:7777"
 }
 
-func serve() error {
+func serve(h server.Herdr) error {
 	web, err := fs.Sub(herdrgraph.Web, "web")
 	if err != nil {
 		return err
@@ -76,7 +80,7 @@ func serve() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	s := &server.Server{
-		Herdr: herdr.New(), Tracker: graph.NewTracker(), Web: web,
+		Herdr: h, Tracker: graph.NewTracker(), Web: web,
 		Poll: time.Second, Idle: 10 * time.Minute, Font: findFont(),
 	}
 	log.Printf("serving http://%s", ln.Addr())
