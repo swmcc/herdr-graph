@@ -12,8 +12,9 @@ ripple amber, working ones pulse, and finished ones stay marked until you look a
 
 ## What you get
 
-- **Who needs me.** The inspector opens on the agents waiting for input, longest first, and
-  the ones that finished since you last looked. The tab title shows the waiting count.
+- **Who needs me.** Click the summary at the top for the agents waiting for input, longest
+  first, and the ones that finished since you last looked. The tab title shows the waiting
+  count, and *Who needs me* dims everything else on the graph.
 - **Jump straight there.** Double-click an agent, or press *Jump to this agent*, and herdr
   focuses its pane.
 - **Topics.** Words shared by two or more task titles become topic nodes, so you can see
