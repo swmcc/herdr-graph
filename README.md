@@ -82,5 +82,6 @@ your temp directory when run by hand.
 make serve   # run against your real herdr at http://127.0.0.1:7777
 make demo    # made-up agents, no herdr needed
 make test
-make check   # tests, vet, staticcheck and govulncheck if installed
+make tools   # once: staticcheck and govulncheck at pinned versions
+make check   # tests, vet, staticcheck and govulncheck
 ```

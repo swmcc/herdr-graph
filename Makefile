@@ -22,11 +22,11 @@ build:
 test:
 	go test -race ./...
 
-# Everything that must pass before a push.
+# Everything that must pass before a push. Run `make tools` once first.
 check: test
 	go vet ./...
-	@command -v staticcheck >/dev/null && staticcheck ./... || echo "staticcheck not installed, skipped"
-	@command -v govulncheck >/dev/null && govulncheck ./... || echo "govulncheck not installed, skipped"
+	staticcheck ./...
+	govulncheck ./...
 
 # Run the server in the foreground against your real herdr.
 serve: build
