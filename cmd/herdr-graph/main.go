@@ -7,6 +7,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"io"
 	"io/fs"
 	"log"
 	"net"
@@ -16,6 +17,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"syscall"
 	"time"
 
@@ -63,10 +65,14 @@ func serve() error {
 	if err != nil {
 		return err
 	}
-	ln, err := net.Listen("tcp", addr())
+	ln, err := listen()
 	if err != nil {
-		return fmt.Errorf("listening on %s (is herdr-graph already running?): %w", addr(), err)
+		return err
 	}
+	if err := os.WriteFile(addrPath(), []byte(ln.Addr().String()), 0o644); err != nil {
+		log.Printf("recording address: %v", err)
+	}
+	defer os.Remove(addrPath())
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	s := &server.Server{
@@ -101,14 +107,45 @@ func findFont() string {
 	return ""
 }
 
+// listen takes the usual address, or any free port when something else has it.
+// An address set with HERDR_GRAPH_ADDR is used as given.
+func listen() (net.Listener, error) {
+	ln, err := net.Listen("tcp", addr())
+	if err == nil || os.Getenv("HERDR_GRAPH_ADDR") != "" {
+		if err != nil {
+			return nil, fmt.Errorf("listening on %s: %w", addr(), err)
+		}
+		return ln, nil
+	}
+	log.Printf("%s is taken (%v), using a free port", addr(), err)
+	return net.Listen("tcp", "127.0.0.1:0")
+}
+
+// addrPath is where a running server records its address, so `open` finds it
+// even on a fallback port.
+func addrPath() string { return filepath.Join(stateDir(), "herdr-graph.addr") }
+
+// running returns the URL of a herdr-graph server that is already up, or "".
+func running() string {
+	if b, err := os.ReadFile(addrPath()); err == nil {
+		if url := "http://" + strings.TrimSpace(string(b)); healthy(url) {
+			return url
+		}
+	}
+	if url := "http://" + addr(); healthy(url) {
+		return url
+	}
+	return ""
+}
+
 func open() error {
-	url := "http://" + addr()
-	if !healthy(url) {
+	url := running()
+	if url == "" {
 		if err := startDetached(); err != nil {
 			return err
 		}
 		deadline := time.Now().Add(3 * time.Second)
-		for !healthy(url) {
+		for url = running(); url == ""; url = running() {
 			if time.Now().After(deadline) {
 				return fmt.Errorf("server didn't start; see %s", logPath())
 			}
@@ -128,17 +165,19 @@ func healthy(url string) bool {
 	if err != nil {
 		return false
 	}
-	resp.Body.Close()
-	return resp.StatusCode == http.StatusOK
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 64))
+	return resp.StatusCode == http.StatusOK && string(body) == server.HealthReply // not some other app on the port
 }
 
-func logPath() string {
-	dir := os.Getenv("HERDR_PLUGIN_STATE_DIR")
-	if dir == "" {
-		dir = os.TempDir()
+func stateDir() string {
+	if dir := os.Getenv("HERDR_PLUGIN_STATE_DIR"); dir != "" {
+		return dir
 	}
-	return filepath.Join(dir, "herdr-graph.log")
+	return os.TempDir()
 }
+
+func logPath() string { return filepath.Join(stateDir(), "herdr-graph.log") }
 
 // startDetached runs `herdr-graph serve` in its own session, so it outlives the
 // herdr action that started it. It exits by itself once no page is open.

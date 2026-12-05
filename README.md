@@ -58,7 +58,8 @@ description = "agent graph"
 ## How it works
 
 herdr plugins can't run daemons, so the action runs `herdr-graph open`, which starts a small
-server on `127.0.0.1:7777` if one isn't running and opens the page. The server polls herdr
+server on `127.0.0.1:7777` (or a free port, if something else has that one) if one isn't
+running, and opens the page. The server polls herdr
 once a second and exits by itself ten minutes after the last page closes.
 
 herdr reports `working`, `idle` and `blocked`. *Finished* is worked out here: an agent that

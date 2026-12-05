@@ -42,13 +42,17 @@ type Server struct {
 	latest     []byte
 }
 
+// HealthReply is what /api/health answers, so `open` can tell this server from
+// another app on the same port.
+const HealthReply = "herdr-graph ok"
+
 var paneRe = regexp.MustCompile(`^w[0-9A-Za-z]+:p[0-9]+$`)
 
 // Handler serves the page, the graph JSON, the event stream and the focus endpoint.
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("GET /", http.FileServerFS(s.Web))
-	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
+	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte(HealthReply)) })
 	mux.HandleFunc("GET /api/graph", s.graph)
 	mux.HandleFunc("GET /api/events", s.events)
 	mux.HandleFunc("POST /api/focus", s.focus)
