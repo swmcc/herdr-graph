@@ -6,6 +6,10 @@ A [herdr](https://herdr.dev) plugin. Projects are hubs, agents sit around them, 
 link agents across projects when their task titles share a word. Agents waiting on you
 ripple amber, working ones pulse, and finished ones stay marked until you look at them.
 
+<img src="docs/screenshot.png" alt="The graph: projects shown as their Space icons, agents around them coloured by state, topics such as #orders and #resumed-session linking agents across projects, and an overview card listing the three agents waiting for input">
+
+<sub>Taken with <code>make demo</code>, so the projects are made up.</sub>
+
 ## What you get
 
 - **Who needs me.** The inspector opens on the agents waiting for input, longest first, and
