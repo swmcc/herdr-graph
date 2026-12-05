@@ -5,10 +5,11 @@ min_herdr_version = "0.9.1"
 description = "Your agents as a live graph in the browser: who needs you, and what connects them"
 platforms = ["macos", "linux"]
 
-# Builds bin/herdr-graph. herdr runs this on install and on `herdr plugin update`,
-# but not on `herdr plugin link`, so `make link` builds first.
+# Installs bin/herdr-graph. Downloads the release binary matching `version` and checks
+# its checksum, or builds from source with Go if that fails. herdr runs this on install
+# and on `herdr plugin update`, but not on `herdr plugin link`, so `make link` builds first.
 [[build]]
-command = ["go", "build", "-trimpath", "-o", "bin/herdr-graph", "./cmd/herdr-graph"]
+command = ["sh", "scripts/install.sh"]
 
 # Plugins can't run daemons, so this starts the server if it isn't running and
 # opens the page. The server exits on its own ten minutes after the last page closes.

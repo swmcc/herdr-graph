@@ -40,7 +40,15 @@ ripple amber, working ones pulse, and finished ones stay marked until you look a
 
 ## Install
 
-Needs Go 1.25+.
+```bash
+herdr plugin install swmcc/herdr-graph
+```
+
+This downloads the prebuilt binary for your machine (macOS or Linux, Intel or ARM) and
+checks it against the release checksums. If that fails and Go 1.25+ is installed, it
+builds from source instead.
+
+To work on it locally:
 
 ```bash
 git clone https://github.com/swmcc/herdr-graph.git
