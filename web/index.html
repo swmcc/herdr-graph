@@ -22,6 +22,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:13px;overflow:hidden;-webkit-font-smoothing:antialiased}
 #graph{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
@@ -29,7 +30,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:13px
 #graph.hover{cursor:pointer}
 .hud{position:fixed;display:flex;align-items:center;gap:8px;z-index:5}
 .tl{top:16px;left:16px} .tr{top:16px;right:16px} .bl{bottom:16px;left:16px} .br{bottom:16px;right:16px}
-.glass{background:rgba(11,15,20,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:3px}
+.glass{background:rgba(11,15,20,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:3px}
 h1{margin:0;font-weight:400;font-size:15px;letter-spacing:.02em;padding:7px 12px}
 h1 span{color:var(--mute);font-weight:300}
 .pill{display:flex;align-items:center;gap:9px;padding:8px 12px;font:12px var(--mono);color:var(--fg);letter-spacing:0;font-variant-numeric:tabular-nums}
@@ -51,7 +52,7 @@ button:focus-visible{outline:1px solid var(--accent);outline-offset:1px}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .hint{font:11px var(--mono);color:var(--faint);pointer-events:none}
 .blank{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute);font:12px var(--mono);pointer-events:none}
-.card{position:fixed;top:64px;right:16px;width:340px;max-width:calc(100% - 32px);max-height:calc(100% - 128px);display:flex;flex-direction:column;z-index:6;box-shadow:0 18px 50px rgba(0,0,0,.55);animation:pop .16s ease-out}
+.card{background:rgba(11,15,20,.96);position:fixed;top:64px;right:16px;width:340px;max-width:calc(100% - 32px);max-height:calc(100% - 128px);display:flex;flex-direction:column;z-index:6;box-shadow:0 18px 50px rgba(0,0,0,.55);animation:pop .16s ease-out}
 .card[hidden]{display:none}
 @keyframes pop{from{opacity:0;transform:translateY(-6px)}}
 .ph{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line);font-size:11px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
@@ -405,7 +406,7 @@ function renderInspector(){
     const done=agents.filter(a=>a.status==='done').sort((a,b)=>a.since-b.since);
     const e=document.createElement('div');e.className='empty';e.style.display='grid';e.style.gap='8px';
     const title=blocked.length?`${blocked.length} agent${blocked.length>1?'s are':' is'} waiting on you`:'Nothing is waiting on you';
-    e.innerHTML=`<p class="kind">Overview</p><h2 class="name"></h2><p>Select any node to see what it connects to. Topics are words shared by the task titles of two or more agents.</p>`;
+    e.innerHTML=`<h2 class="name"></h2><p>Select any node to see what it connects to. Topics are words shared by the task titles of two or more agents.</p>`;
     e.querySelector('.name').textContent=title;
     insp.appendChild(e);
     [linkList('Needs input, longest first',blocked),linkList('Finished since you looked',done)].forEach(x=>x&&insp.appendChild(x));
@@ -464,6 +465,7 @@ function connect(){
   es.onerror=()=>setLive('off','reconnecting');
 }
 connect();
+if(location.hash==='#overview')openOverview(); // open the overview card on load, for screenshots
 
 let nextUi=0;
 function frame(t){
