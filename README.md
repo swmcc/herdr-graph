@@ -18,7 +18,8 @@ ripple amber, working ones pulse, and finished ones stay marked until you look a
   focuses its pane.
 - **Topics.** Words shared by two or more task titles become topic nodes, so you can see
   three agents all poking at MCP in different projects. Stuck `claude --resume` sessions
-  cluster on `#resumed-session`.
+  cluster on `#resumed-session`. Topics are only as good as your terminal titles: agents
+  titled just "Claude Code" don't join any.
 - **Related projects.** `swanson` and `swanson-web` are linked, as is anything named
   `<name>-<suffix>`.
 - **Live.** The page updates over a stream about once a second. No credits, no LLM calls:
